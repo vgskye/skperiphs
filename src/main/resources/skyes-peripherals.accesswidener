@@ -1,0 +1,3 @@
+accessWidener v2 named
+accessible field net/minecraft/client/sounds/SoundEngine executor Lnet/minecraft/client/sounds/SoundEngineExecutor;
+accessible method com/mojang/blaze3d/audio/Channel pumpBuffers (I)V

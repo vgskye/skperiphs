@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "package": "vg.skye.ccaddon.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
