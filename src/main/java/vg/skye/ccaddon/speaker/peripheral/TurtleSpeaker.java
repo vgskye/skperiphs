@@ -60,13 +60,13 @@ public class TurtleSpeaker extends AbstractTurtleUpgrade
         return new TurtleSpeaker.Peripheral( turtle );
     }
 
-    @NotNull
-    @Override
-    @Environment( EnvType.CLIENT )
-    public TransformedModel getModel( ITurtleAccess turtle, @NotNull TurtleSide side )
-    {
-        return TransformedModel.of( side == TurtleSide.LEFT ? Models.leftModel : Models.rightModel );
-    }
+//    @NotNull
+//    @Override
+//    @Environment( EnvType.CLIENT )
+//    public TransformedModel getModel( ITurtleAccess turtle, @NotNull TurtleSide side )
+//    {
+//        return TransformedModel.of( side == TurtleSide.LEFT ? Models.leftModel : Models.rightModel );
+//    }
 
     @Override
     public void update( @NotNull ITurtleAccess turtle, @NotNull TurtleSide turtleSide )

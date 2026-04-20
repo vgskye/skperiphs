@@ -5,6 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
 import vg.skye.ccaddon.Packet;
+import vg.skye.ccaddon.SkyesPeripheralsClient;
 import vg.skye.ccaddon.speaker.client.SpeakerManager;
 
 import java.nio.ByteBuffer;
@@ -17,7 +18,7 @@ import static vg.skye.ccaddon.SkyesPeripherals.id;
  *
  * Used by speakers to play sounds.
  *
- * @see dan200.computercraft.shared.peripheral.speaker.TileSpeaker
+ * @see dan200.computercraft.shared.peripheral.speaker.SpeakerBlockEntity
  */
 public class SpeakerAudioClientMessage implements Packet {
     private final UUID source;
@@ -49,7 +50,7 @@ public class SpeakerAudioClientMessage implements Packet {
     }
 
     public void handle() {
-        SpeakerManager.getSound( source ).playAudio( pos.reify(), volume );
+        SpeakerManager.getSound(source).playAudio(SkyesPeripheralsClient.reifyPosition(pos), volume);
     }
 
     @Override

@@ -1,20 +1,23 @@
 package vg.skye.ccaddon.speaker.client;
 
 import com.mojang.blaze3d.audio.Channel;
+import dan200.computercraft.annotations.FabricOverride;
 import dan200.computercraft.shared.peripheral.speaker.SpeakerPosition;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 public class SpeakerSound extends AbstractSoundInstance implements TickableSoundInstance
 {
-    Channel channel;
-    Executor executor;
     OpusStream stream;
 
     private Entity entity;
@@ -60,5 +63,14 @@ public class SpeakerSound extends AbstractSoundInstance implements TickableSound
             y = entity.getY();
             z = entity.getZ();
         }
+    }
+
+    @Override
+    public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary soundBuffers, ResourceLocation sound, boolean looping) {
+        return stream != null ? CompletableFuture.completedFuture(stream) : soundBuffers.getStream(sound, looping);
+    }
+
+    public @Nullable AudioStream getStream() {
+        return stream;
     }
 }

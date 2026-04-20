@@ -44,7 +44,7 @@ public class PocketSpeakerPeripheral extends UpgradeSpeakerPeripheral
         Entity entity = access.getEntity();
         if( entity != null )
         {
-            level = entity.level;
+            level = entity.level();
             position = entity.position();
         }
 

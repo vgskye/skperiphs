@@ -39,7 +39,7 @@ class OpusState
     OpusState() {
         try {
             encoder = new OpusEncoder(48000, 1, OpusEncoder.Application.AUDIO);
-            encoder.setBitrate(48000);
+            encoder.setBitrate(96000);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

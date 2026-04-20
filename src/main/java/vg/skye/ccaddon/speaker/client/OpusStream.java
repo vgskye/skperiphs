@@ -1,9 +1,13 @@
 package vg.skye.ccaddon.speaker.client;
 
+import com.mojang.blaze3d.audio.Channel;
+import dan200.computercraft.client.sound.SpeakerInstance;
 import de.maxhenkel.opus4j.OpusDecoder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundEngine;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.BufferUtils;
 import vg.skye.ccaddon.SkyesPeripherals;
 
@@ -16,6 +20,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import java.util.concurrent.Executor;
 
 public class OpusStream implements AudioStream
 {
@@ -26,6 +31,23 @@ public class OpusStream implements AudioStream
     private final Queue<ByteBuffer> buffers = new ArrayDeque<>( 2 );
 
     private final OpusDecoder decoder;
+
+    /**
+     * The {@link Channel} which this sound is playing on.
+     *
+     * @see SpeakerInstance#pushAudio(ByteBuf)
+     */
+    @Nullable
+    Channel channel;
+
+    /**
+     * The underlying {@link SoundEngine} executor.
+     *
+     * @see SpeakerInstance#pushAudio(ByteBuf)
+     * @see SoundEngine#executor
+     */
+    @Nullable
+    Executor executor;
 
     OpusStream() {
         try {

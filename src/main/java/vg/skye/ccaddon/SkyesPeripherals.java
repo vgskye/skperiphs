@@ -1,7 +1,8 @@
 package vg.skye.ccaddon;
 
 import dan200.computercraft.api.ComputerCraftAPI;
-import dan200.computercraft.fabric.util.GameInstanceUtils;
+import dan200.computercraft.api.peripheral.PeripheralLookup;
+import dan200.computercraft.api.turtle.TurtleUpgradeSerialiser;
 import dan200.computercraft.shared.network.NetworkMessage;
 import net.fabricmc.api.ModInitializer;
 
@@ -9,6 +10,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -26,13 +28,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import vg.skye.ccaddon.speaker.peripheral.BlockSpeaker;
+import vg.skye.ccaddon.speaker.peripheral.SpeakerBlock;
 import vg.skye.ccaddon.speaker.peripheral.PocketSpeaker;
-import vg.skye.ccaddon.speaker.peripheral.TileSpeaker;
+import vg.skye.ccaddon.speaker.peripheral.SpeakerBlockEntity;
 import vg.skye.ccaddon.speaker.peripheral.TurtleSpeaker;
 
 import java.util.Objects;
@@ -53,21 +55,20 @@ public class SkyesPeripherals implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
-		LOGGER.info("Hello Fabric world!");
-
-		ComputerCraftAPI.registerTurtleUpgrade(new TurtleSpeaker(id("speaker"), new ItemStack(SPEAKER_ITEM)));
-		ComputerCraftAPI.registerPocketUpgrade(new PocketSpeaker(id("speaker"), new ItemStack(SPEAKER_ITEM)));
+		PeripheralLookup.get().registerForBlockEntity((b, d) -> b.peripheral(), SPEAKER_TILE);
+//		ComputerCraftAPI.registerTurtleUpgrade(new TurtleSpeaker(id("speaker"), new ItemStack(SPEAKER_ITEM)));
+//		ComputerCraftAPI.registerPocketUpgrade(new PocketSpeaker(id("speaker"), new ItemStack(SPEAKER_ITEM)));
 	}
 
 	public static ResourceLocation id(String id) {
 		return new ResourceLocation(MOD_ID, id);
 	}
 
-	public static final BlockSpeaker SPEAKER =
-			register( "speaker", new BlockSpeaker(
-					BlockBehaviour.Properties.of(Material.STONE).strength(2F)
+	public static final SpeakerBlock SPEAKER =
+			register( "speaker", new SpeakerBlock(
+					BlockBehaviour.Properties.of().strength(2).mapColor(MapColor.GOLD)
 			));
-	public static final BlockEntityType<TileSpeaker> SPEAKER_TILE = ofBlock(SPEAKER, "speaker", (blockPos, blockState) -> new TileSpeaker(SkyesPeripherals.SPEAKER_TILE, blockPos, blockState));
+	public static final BlockEntityType<SpeakerBlockEntity> SPEAKER_TILE = ofBlock(SPEAKER, "speaker", (blockPos, blockState) -> new SpeakerBlockEntity(SkyesPeripherals.SPEAKER_TILE, blockPos, blockState));
 
 	public static final BlockItem SPEAKER_ITEM =
 			itemOfBlock( SPEAKER, BlockItem::new );
@@ -75,21 +76,20 @@ public class SkyesPeripherals implements ModInitializer {
 	private static <T extends BlockEntity> BlockEntityType<T> ofBlock(Block block, String id, BiFunction<BlockPos, BlockState, T> factory) {
 		Objects.requireNonNull(factory);
 		BlockEntityType<T> blockEntityType = FabricBlockEntityTypeBuilder.create(factory::apply, new Block[]{block}).build();
-		return Registry.register(Registry.BLOCK_ENTITY_TYPE, id(id), blockEntityType);
+		return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(id), blockEntityType);
 	}
 
 	private static <B extends Block, I extends Item> I itemOfBlock(B parent, BiFunction<B, Item.Properties, I> supplier )
 	{
-		return Registry.register( Registry.ITEM, Registry.BLOCK.getKey( parent ), supplier.apply( parent, new Item.Properties() ) );
+		return Registry.register( BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey( parent ), supplier.apply( parent, new Item.Properties() ) );
 	}
 
 	private static <T extends Block> T register( String id, T value )
 	{
-		return Registry.register( Registry.BLOCK, id(id), value );
+		return Registry.register( BuiltInRegistries.BLOCK, id(id), value );
 	}
 
-	public static void sendToAllPlayers(Packet packet) {
-		MinecraftServer server = GameInstanceUtils.getServer();
+	public static void sendToAllPlayers(Packet packet, MinecraftServer server) {
 		server.getPlayerList().broadcastAll(new ClientboundCustomPayloadPacket(packet.getId(), packet.encode()));
 	}
 

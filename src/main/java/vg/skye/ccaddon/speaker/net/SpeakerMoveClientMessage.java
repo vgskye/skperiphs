@@ -5,6 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
 import vg.skye.ccaddon.Packet;
+import vg.skye.ccaddon.SkyesPeripheralsClient;
 import vg.skye.ccaddon.speaker.client.SpeakerManager;
 
 import java.util.UUID;
@@ -36,7 +37,7 @@ public class SpeakerMoveClientMessage implements Packet {
     }
 
     public void handle() {
-        SpeakerManager.moveSound( source, pos.reify() );
+        SpeakerManager.moveSound( source, SkyesPeripheralsClient.reifyPosition(pos) );
     }
 
     @Override

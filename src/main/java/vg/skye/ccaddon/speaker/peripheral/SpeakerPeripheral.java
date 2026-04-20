@@ -6,6 +6,7 @@ import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.LuaTable;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
+import dan200.computercraft.core.util.Nullability;
 import dan200.computercraft.shared.peripheral.speaker.SpeakerPosition;
 import dan200.computercraft.shared.util.PauseAwareTimer;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,7 @@ public abstract class SpeakerPeripheral implements IPeripheral
         Level level = position.level();
         Vec3 pos = position.position();
         if( level == null ) return;
+        var server = Nullability.assertNonNull(level.getServer());
 
         // The audio dispatch logic here is pretty messy, which I'm not proud of. The general logic here is that we hold
         // the main "lock" when modifying the dfpwmState/pendingSound variables and no other time.
@@ -69,7 +71,7 @@ public abstract class SpeakerPeripheral implements IPeripheral
         if( shouldStop && lastPosition != null )
         {
             lastPosition = null;
-            SkyesPeripherals.sendToAllPlayers( new SpeakerStopClientMessage( getSource() ) );
+            SkyesPeripherals.sendToAllPlayers( new SpeakerStopClientMessage( getSource() ), server);
             return;
         }
 
@@ -80,7 +82,7 @@ public abstract class SpeakerPeripheral implements IPeripheral
             // free again.
             SkyesPeripherals.sendToAllTracking(
                     new SpeakerAudioClientMessage( getSource(), position, opusState.getVolume(), opusState.pullPending( now ) ),
-                    level.getChunkAt( new BlockPos( pos ) )
+                    level.getChunkAt(BlockPos.containing(pos))
             );
             syncedPosition( position );
 
@@ -102,7 +104,7 @@ public abstract class SpeakerPeripheral implements IPeripheral
             // TODO: What to do when entities move away? How do we notify people left behind that they're gone.
             SkyesPeripherals.sendToAllTracking(
                     new SpeakerMoveClientMessage( getSource(), position ),
-                    level.getChunkAt( new BlockPos( pos ) )
+                    level.getChunkAt(BlockPos.containing(pos))
             );
             syncedPosition( position );
         }
